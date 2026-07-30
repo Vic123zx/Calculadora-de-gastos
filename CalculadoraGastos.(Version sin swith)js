@@ -1,0 +1,166 @@
+const readline = require('readline/promises');
+const rl = readline.createInterface({
+    input :process.stdin,
+    output : process.stdout
+});
+
+const datos = {
+
+ingresos : {
+        cantidad :[],
+        categoria : []
+    },
+gastos : {
+
+       cantidad : [],
+       categoria :[]
+
+    }
+}
+
+let continuar = 0
+let tipo = "ingresos"
+
+async function recibirDatos(tipo) {
+
+
+    let cantidad =  parseFloat(await rl.question(`Ingresa la cantidad de ${tipo} : `))
+    let categoria = (await rl.question(`Ingresa la categoria del ${tipo} : `)).trim()
+
+       if (validar(cantidad,categoria)) {
+
+         datos[tipo].cantidad.push(cantidad)
+         datos[tipo].categoria.push(categoria)
+         
+         if (tipo == "ingresos") {
+            tipo = "gastos"
+        }
+
+        else{
+            tipo ="ingresos"
+        }
+
+         return true
+
+   }
+
+   else{
+
+        return false
+   }
+
+}
+
+function validar(cantidad,categoria) {
+
+    if (cantidad < 0 || isNaN(cantidad) ) {
+console.log(`Error: La cantidad ${tipo} debe ser un número mayor a 0.`);    
+return false
+}
+
+if (categoria.length < 3) {
+
+    console.log(`Agregar una categoria mayor a 2 `);   
+return false
+} 
+
+return true
+
+
+}
+
+async function confirmarReintento(t) {
+
+    if (!t) {
+    
+   let  pregunta = (await rl.question(`Quieres volver intetarlo ingresa Y/N`)).toLocaleLowerCase()
+
+     while (pregunta != "y" && pregunta !="n") {
+
+     pregunta =  (await rl.question(`Ingrese la letra correcta si quieres continuar Y/N`)).toLocaleLowerCase()
+
+     }
+return pregunta
+
+    }
+
+    return t
+}
+
+function Balance() {
+
+    const ingreso = datos.ingresos.cantidad.reduce((ac,v) => ac+ v,0)
+
+    const gasto = datos.gastos.cantidad.reduce((ac,v) => ac+ v,0)
+
+    return ingreso - gasto
+    
+}
+
+function historial(){
+
+console.log("Ingresos :")
+
+for (let i = 0; i < datos.ingresos.cantidad.length; i++) {
+
+    console.log(`${datos.ingresos.categoria[i]}: ${datos.ingresos.cantidad[i]}`
+)
+}
+console.log("Gastos :")
+
+for (let i = 0; i < datos.gastos.cantidad.length; i++) {
+
+console.log(`${datos.gastos.categoria[i]}: ${datos.gastos.cantidad[i]}`)
+
+}
+
+
+}
+
+
+
+async function main() {
+
+    while (continuar == 0) {
+
+let repetir = 0
+
+while (repetir < 2) {
+
+    let respuesta = await confirmarReintento(await recibirDatos())
+
+    if (respuesta == "n") {
+        continuar = 1
+        repetir = 2
+        rl.close()
+
+    }
+
+    if (respuesta == true) {
+        
+        repetir++
+    }
+            
+        }    
+
+
+let respuesta =(await rl.question(`Quieres continuar agregado mas Y/N`)).toLocaleLowerCase()
+
+     while (respuesta != "y" && respuesta !="n") {
+
+     respuesta =  (await rl.question(`Ingrese la letra correcta si quieres continuar Y/N `)).toLocaleLowerCase()
+
+     }
+     if (respuesta == "n") {
+        continuar = 1
+        rl.close()
+        historial()
+     }
+
+
+    }
+
+    
+}
+
+main()
